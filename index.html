@@ -163,8 +163,8 @@ const persist=()=>{if(!vault)return Promise.resolve();vault.files=files.map(f=>f
 /* vault ops */
 let UI={};
 async function create(pw){const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(pw,salt);vault={salt:b64(salt),check:await seal(key,{ok:1}),files:[]};files=[];await persist()}
-async function unlock(pw){const k=await derive(pw,unb(vault.salt));await open(k,vault.check);const out=[];for(const s of vault.files)out.push({s,d:await open(k,s)});key=k;files=out;IT=vault.it?await open(k,vault.it):[];QS=vault.qs?await open(k,vault.qs):[];FM=vault.fm?await open(k,vault.fm):[];UI=vault.uis?await open(k,vault.uis):{};CAL=vault.cal?await open(k,vault.cal):[];DBY=vault.dby?((await open(k,vault.dby)).y||""):""}
-function lock(){clearTimeout(timer);key=null;files=[];IT=[];QS=[];QRX=[];FM=[];CAL=[];UI={};DBY="";cat=null;editing=false;dr=null;pend=null;CVK="";try{const d=$("#dlg");if(d&&d.open)d.close()}catch(_){}try{vclean()}catch(_){}render()}
+async function unlock(pw){const k=await derive(pw,unb(vault.salt));await open(k,vault.check);const out=[];for(const s of vault.files)out.push({s,d:await open(k,s)});key=k;files=out;IT=vault.it?await open(k,vault.it):[];QS=vault.qs?await open(k,vault.qs):[];FM=vault.fm?await open(k,vault.fm):[];UI=vault.uis?await open(k,vault.uis):{};CAL=vault.cal?await open(k,vault.cal):[];MED=vault.med?await open(k,vault.med):[];DBY=vault.dby?((await open(k,vault.dby)).y||""):""}
+function lock(){clearTimeout(timer);key=null;files=[];IT=[];QS=[];QRX=[];FM=[];CAL=[];MED=[];UI={};DBY="";cat=null;editing=false;dr=null;pend=null;CVK="";try{const d=$("#dlg");if(d&&d.open)d.close()}catch(_){}try{vclean()}catch(_){}render()}
 function touch(){clearTimeout(timer);if(key)timer=setTimeout(lock,LK)}
 async function addFiles(list){busy=true;render();for(const f of list){const d={id:"f"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),n:f.name,t:f.type||"application/octet-stream",z:f.size,b:b64(await f.arrayBuffer()),k:cat};files.push({d,s:await seal(key,d)})}await persist();busy=false;touch();render()}
 const blobOf=f=>new Blob([unb(f.d.b)],{type:f.d.t});
@@ -242,7 +242,7 @@ return`<div class="glass">${bar}<button class="btn g s" data-cat="">← ${t("bac
 Object.assign(T.bn,{emg:"জরুরি যোগাযোগ",blood:"রক্তের গ্রুপ",ecn:"জরুরি যোগাযোগের নাম",ecp:"জরুরি যোগাযোগের ফোন",links:"লিংক (এক লাইনে একটা, https://…)",linkh:"লিংক",share:"প্রোফাইল শেয়ার (QR)",qrt:"স্ক্যান করলে প্রোফাইল খুলবে",newpw:"নতুন পাসওয়ার্ড",chpw:"ভল্টের পাসওয়ার্ড বদলান",done:"✓ সম্পন্ন"});
 async function chpw(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),k=await derive(pw,salt),nf=[];for(const f of files)nf.push({d:f.d,s:await seal(k,f.d)});
  /* build every re-encrypted blob first; only switch the key once all of them succeeded */
- const nv={it:await seal(k,IT),qs:await seal(k,QS),qrx:await seal(k,[...new Set(QRX||[])]),fm:await seal(k,FM),uis:await seal(k,UI||{}),cal:await seal(k,CAL),dby:await seal(k,{y:DBY}),check:await seal(k,{ok:1})};
+ const nv={it:await seal(k,IT),qs:await seal(k,QS),qrx:await seal(k,[...new Set(QRX||[])]),fm:await seal(k,FM),uis:await seal(k,UI||{}),cal:await seal(k,CAL),med:await seal(k,MED),dby:await seal(k,{y:DBY}),check:await seal(k,{ok:1})};
  if(vault.tl)nv.tl=await seal(k,await open(key,vault.tl));
  key=k;files=nf;Object.assign(vault,nv);vault.salt=b64(salt);await persist()}
 const pwCard=()=>key?`<div class="glass"><h2>${t("chpw")}</h2><input id="np" type="password" placeholder="${t("newpw")}" autocomplete="new-password"><div class="err">${msg}</div><button class="btn" data-a="chpw">${busy?t("busy"):t("chpw")}</button></div>`:"";
@@ -311,8 +311,8 @@ const lk='<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4
 const EI={"🔒":lk,"🔐":lk,"🔓":'<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 017.5-2"/>',"🛡":'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',"📞":'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',"✉":'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/>',"✏":'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',"🔑":'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',"📷":'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',"📎":'<path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/>',"💾":'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',"⏰":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 4L3 6M19 4l2 2"/>',"🚨":'<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/>',"🔗":'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',"📍":'<path d="M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',"⬇":'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',"🖼":'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',"📕":fl,"📄":fl,"📁":'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',"🛂":'<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="11" r="3.5"/><path d="M9 17h6"/>',"✈":'<path d="M21 3L3 11l7 3 3 7z"/><path d="M10 14l11-11"/>',"🪪":'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-2 5.5-2 6 0M14 10h4M14 14h3"/>',"🎓":'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/>',"🚗":'<path d="M4 16v-4l2-5h12l2 5v4zM4 16v2M20 16v2"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/>',"🏦":'<path d="M3 10l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',"🏥":'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',"☀":'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',"🌙":'<path d="M20 14A8 8 0 019 4a8 8 0 1011 10z"/>'};
 const ico=h=>h.replace(/(<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]*>)|([\u2300-\u27BF\u2B00-\u2BFF]|[\u{1F300}-\u{1FAFF}])\uFE0F?/gu,(m,tg,c)=>tg?tg:(EI[c]?`<i class="ei">${S(EI[c])}</i>`:m));
 function render(){const keep=document.activeElement&&document.activeElement.id;{const A=$("#app"),h=ico(V[tab]()),nt=window.__lt!==tab;if(nt||window.__lh!==h){A.classList.toggle("anim",nt);A.innerHTML=h;window.__lh=h;window.__lt=tab}}setTimeout(()=>tick(),0);
-const tb=[["home","🏠"],["profile","👤"],["docs","🔐"],["find","🔎"],["cal","📅"],["set","⚙️"]].filter(([k])=>!["docs","find","cal"].includes(k)||ownOn());
-$("#tabs").innerHTML=tb.map(([k,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><i>${SV[k]}</i>${t(k)}</button>`).join("");
+const tb=[["home","🏠"],["profile","👤"],["docs","🔐"],["find","🔎"],["cal","📅"],["med","💊"],["set","⚙️"]].filter(([k])=>!["docs","find","cal","med"].includes(k)||ownOn());
+$("#tabs").innerHTML=tb.map(([k,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><i>${SV[k]}</i>${k==="med"?B("ওষুধ","Meds"):t(k)}</button>`).join("");
 document.documentElement.lang=L;{const ph=editing&&key&&dr?dr.photo:pr().photo;document.querySelectorAll(".av").forEach(a=>{a.innerHTML=ph?`<img src="${ph}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(ini(rv("name","name")))})}const u=$("#up");if(u)u.onchange=e=>addFiles([...e.target.files]);}
 document.addEventListener("click",async e=>{const x=e.target.closest("[data-tab],[data-a],[data-l],[data-th],[data-v],[data-d],[data-x],[data-c],[data-xe],[data-ac],[data-cat],[data-h]");if(!x)return;touch();const D=x.dataset;
 if(D.c){const f=files.find(q=>q.d.e===D.c);if(key){if(f)preview(f)}else{pend=D.c;tab="docs";render()}}
@@ -475,6 +475,7 @@ const whenTxt=n=>n===0?B("আজ!","Today!"):n===1?B("আগামীকাল",
 const calShow=(t,b)=>{try{if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b})).catch(()=>{try{new Notification(t,{body:b})}catch(_){}});else new Notification(t,{body:b})}catch(_){}};
 const calNoti=d=>{try{if(!("Notification" in window)||Notification.permission!=="granted")return;const today=ymd(td0());d.forEach(u=>{const k="cn_"+u.e.id+"_"+today;if(localStorage.getItem(k))return;localStorage.setItem(k,"1");calShow(kOf(u.e)[0]+" "+u.e.t,whenTxt(u.n))})}catch(_){}};
 const calBanner=()=>{if(!key)return"";const d=calUp().filter(u=>u.n<=(+u.e.r||0));if(!d.length)return"";calNoti(d);return d.map(u=>`<div class="cab">${kOf(u.e)[0]} ${esc(u.e.t)} — ${whenTxt(u.n)}</div>`).join("")};
+var MED=[];
 async function saveCAL(){vault.cal=await seal(key,CAL);await persist()}
 const calRow=(e,Y)=>{const k=kOf(e),y0=+e.d.slice(0,4),age=e.y&&(k[0]==="🎂"||k[0]==="💍")&&Y&&Y>y0?" · "+nb(Y-y0)+" "+B("বছর","yrs"):"";return`<div class="cae"><span class="ei2">${k[0]}</span><div><b>${esc(e.t)}</b>${e.y?" 🔁":""}<small>${fmtD(e.d)}${age}${e.n?" · "+esc(e.n):""}</small></div><button class="btn g s" data-a="cal_ics" data-id="${e.id}">📲</button><button class="btn r s" data-a="cal_del" data-id="${e.id}">✕</button></div>`};
 const monthGrid=()=>{const start=new Date(calY,calM,1).getDay(),dim=new Date(calY,calM+1,0).getDate(),today=ymd(td0());let h='<div class="ca7">'+(L==="bn"?WD_B:WD_E).map(w=>`<span class="caw">${w}</span>`).join("");for(let i=0;i<start;i++)h+="<span></span>";for(let d=1;d<=dim;d++){const ds=calY+"-"+pad(calM+1)+"-"+pad(d),has=CAL.some(e=>evOn(e,ds)),bb=bangla(calY,calM,d),hh=hijri(calY,calM,d);h+=`<button class="cad${ds===today?" t":""}${ds===calSel?" s":""}" data-a="cal_d" data-ds="${ds}"><span class="cn">${nb(d)}</span><span class="cs"><b>${nb(bb.d)}</b><u>${nb(hh.d)}</u></span>${has?"<i></i>":""}</button>`}return h+"</div>"};
@@ -790,7 +791,7 @@ const _hh=V.home;V.home=()=>(key?warn():"")+_hh();
 async function bk(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(vault)],{type:"application/json"}));a.download="antor-backup.json";document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem("lbk",Date.now())}catch(_){}try{render()}catch(_){}}
 const _s4=V.set;V.set=()=>_s4()+(vault?`${ownOK()?`<div class="glass"><h2>💾 ${B("ব্যাকআপ","Backup")}</h2><p>${B("এনক্রিপ্টেড ব্যাকআপ ফাইল (পাসওয়ার্ড ছাড়া খোলা যায় না)।","Encrypted backup file (useless without your password).")}</p><div class="acts"><button class="btn" data-a="bk">⬇ ${B("ব্যাকআপ","Backup")}</button><label class="btn g">⬆ ${B("রিস্টোর","Restore")}<input id="rs" type="file" accept=".json" hidden></label></div></div>`:""}<div class="glass"><h2>⏱ ${B("অটো-লক","Auto-lock")}</h2><div class="acts">${[1,2,5,15].map(m=>`<button class="btn s ${LK===m*6e4?"":"g"}" data-a="lk" data-i="${m}">${bn(m)} ${B("মিনিট","min")}</button>`).join("")}</div></div>`:"");
 document.addEventListener("input",e=>{if(e.target.id!=="ds")return;const v=e.target.value.toLowerCase();document.querySelectorAll(".file").forEach(r=>{const h=!r.textContent.toLowerCase().includes(v),n=r.nextElementSibling;r.style.display=h?"none":"";if(n&&n.classList.contains("xr"))n.style.display=h?"none":""})});
-document.addEventListener("change",async e=>{const x=e.target;if(x.id!=="rs"||!x.files[0])return;try{const v=JSON.parse(await x.files[0].text());if(!v.salt||!v.check)throw 0;if(!confirm(B("বর্তমান ভল্ট বদলে যাবে। চালিয়ে যাবেন?","This replaces the current vault. Continue?")))return;v.ts=Math.max(Date.now(),(v.ts||0)+1);if(v.profile)v.pts=Date.now();try{if(db&&isOwner(au&&au.currentUser)){const m0=await db.collection("vault").doc("main").get();if(m0.exists){v.sy=m0.data().t||0;v.rev=m0.data().rev||0}}}catch(_){}vault=v;await dbSet(v);key=null;files=[];IT=[];QS=[];QRX=[];FM=[];CAL=[];UI={};DBY="";cat=null;x.value="";render()}catch(_){x.value="";alert(B("ব্যাকআপ ফাইল ঠিক নয়","Invalid backup file"))}});
+document.addEventListener("change",async e=>{const x=e.target;if(x.id!=="rs"||!x.files[0])return;try{const v=JSON.parse(await x.files[0].text());if(!v.salt||!v.check)throw 0;if(!confirm(B("বর্তমান ভল্ট বদলে যাবে। চালিয়ে যাবেন?","This replaces the current vault. Continue?")))return;v.ts=Math.max(Date.now(),(v.ts||0)+1);if(v.profile)v.pts=Date.now();try{if(db&&isOwner(au&&au.currentUser)){const m0=await db.collection("vault").doc("main").get();if(m0.exists){v.sy=m0.data().t||0;v.rev=m0.data().rev||0}}}catch(_){}vault=v;await dbSet(v);key=null;files=[];IT=[];QS=[];QRX=[];FM=[];CAL=[];MED=[];UI={};DBY="";cat=null;x.value="";render()}catch(_){x.value="";alert(B("ব্যাকআপ ফাইল ঠিক নয়","Invalid backup file"))}});
 let QS=[],QRX=[],CVK="";
 const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>"abcdefghjkmnpqrstuvwxyz23456789"[x%31]).join("");
 const saveQS=async()=>{vault.qs=await seal(key,QS);vault.qrx=await seal(key,[...new Set(QRX)]);await persist()};
@@ -880,7 +881,7 @@ async function openFiles(k,list){const mig=[];
 unlock=async function(pw){
  const k=await derive(pw,unb(vault.salt));await open(k,vault.check);
  const out=await openFiles(k,vault.files);
- key=k;files=out;IT=vault.it?await open(k,vault.it):[];QS=vault.qs?await open(k,vault.qs):[];QRX=vault.qrx?await open(k,vault.qrx):[];FM=vault.fm?await open(k,vault.fm):[];UI=vault.uis?await open(k,vault.uis):{};CAL=vault.cal?await open(k,vault.cal):[];DBY=vault.dby?((await open(k,vault.dby)).y||""):"";
+ key=k;files=out;IT=vault.it?await open(k,vault.it):[];QS=vault.qs?await open(k,vault.qs):[];QRX=vault.qrx?await open(k,vault.qrx):[];FM=vault.fm?await open(k,vault.fm):[];UI=vault.uis?await open(k,vault.uis):{};CAL=vault.cal?await open(k,vault.cal):[];MED=vault.med?await open(k,vault.med):[];DBY=vault.dby?((await open(k,vault.dby)).y||""):"";
  setTimeout(bgThumbs,600)};
 
 /* wrappers: make sure the payload is loaded before it is used */
@@ -968,7 +969,7 @@ const mergeProfile=(remote,local,rt,lt)=>{const preferLocal=(lt||0)>=(rt||0),out
 async function mergeVaultData(local,remote){
  if(!key||local.salt!==remote.salt)throw new Error("Vault key mismatch; unlock with the same password on both devices");
  const out={...remote,...local};
- const del={};for(const k of ["files","it","cal","fm"]){del[k]=[...new Set([...(remote._del?.[k]||[]),...(local._del?.[k]||[])])]}out._del=del;
+ const del={};for(const k of ["files","it","cal","fm","med"]){del[k]=[...new Set([...(remote._del?.[k]||[]),...(local._del?.[k]||[])])]}out._del=del;
  const dead=(k,id)=>del[k].includes(id);
  // Files are individually encrypted; decrypt both snapshots, deduplicate by stable identity, then reseal.
  const lf=await openFiles(key,local.files||[]),rf=await openFiles(key,remote.files||[]),fm=new Map();
@@ -978,7 +979,7 @@ async function mergeVaultData(local,remote){
  const li=await openArray(local,"it"),ri=await openArray(remote,"it"),im=new Map();
  for(const x of [...ri,...li]){const id=await itemKey(x);if(!dead("it",id)){x.id=id;im.set(id,x)}}out.it=await seal(key,[...im.values()]);
  // Calendar and family records already have stable IDs.
- for(const [field,kind] of [["cal","cal"],["fm","fm"]]){const a=await openArray(remote,field),b=await openArray(local,field),m=new Map();for(const x of [...a,...b]){const id=String(x.id||"");if(id&&!dead(kind,id))m.set(id,x)}out[field]=await seal(key,[...m.values()])}
+ for(const [field,kind] of [["cal","cal"],["fm","fm"],["med","med"]]){const a=await openArray(remote,field),b=await openArray(local,field),m=new Map();for(const x of [...a,...b]){const id=String(x.id||"");if(id&&!dead(kind,id))m.set(id,x)}out[field]=await seal(key,[...m.values()])}
  // QR token stock is a set; showQR validates each token against Firestore before reuse.
  const lq=await openArray(local,"qs"),rq=await openArray(remote,"qs");out.qs=await seal(key,[...new Set([...rq,...lq])]);const lx=await openArray(local,"qrx"),rx=await openArray(remote,"qrx");out.qrx=await seal(key,[...new Set([...rx,...lx])]);
  const lu=await openArray(local,"uis",{}),ru=await openArray(remote,"uis",{});out.uis=await seal(key,mergeObjects(ru,lu));
@@ -989,9 +990,9 @@ async function mergeVaultData(local,remote){
 }
 async function loadVaultState(v){
  vault=v;await queueDBSet(v);
- if(!key){files=[];IT=[];QS=[];QRX=[];FM=[];UI={};CAL=[];DBY="";return}
- try{files=await openFiles(key,v.files||[]);IT=await openArray(v,"it");QS=await openArray(v,"qs");QRX=await openArray(v,"qrx");FM=await openArray(v,"fm");UI=await openArray(v,"uis",{});CAL=await openArray(v,"cal");DBY=(await openArray(v,"dby",{y:""})).y||""}
- catch(e){key=null;files=[];IT=[];QS=[];QRX=[];FM=[];UI={};CAL=[];DBY="";throw e}
+ if(!key){files=[];IT=[];QS=[];QRX=[];FM=[];UI={};CAL=[];MED=[];DBY="";return}
+ try{files=await openFiles(key,v.files||[]);IT=await openArray(v,"it");QS=await openArray(v,"qs");QRX=await openArray(v,"qrx");FM=await openArray(v,"fm");UI=await openArray(v,"uis",{});CAL=await openArray(v,"cal");MED=await openArray(v,"med");DBY=(await openArray(v,"dby",{y:""})).y||""}
+ catch(e){key=null;files=[];IT=[];QS=[];QRX=[];FM=[];UI={};CAL=[];MED=[];DBY="";throw e}
 }
 async function pullFrom(r,m){const v=JSON.parse(await take2(r,m.data()));v.sy=m.data().t||0;v.ts=v.sy;v.rev=m.data().rev||0;await loadVaultState(v);CS="ok";SYE="";LSY=Date.now();if(!(editing||busy))render();if(key)setTimeout(bgThumbs,600)};
 async function syncCycle(){
@@ -1235,5 +1236,61 @@ document.addEventListener("click",async e=>{const x=e.target.closest&&e.target.c
  document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target)return;
   const m={qg_pw:"x_qgo",bio_pw:"x_bioon"}[e.target.id];if(m){const b=document.querySelector('[data-a="'+m+'"]');if(b)b.click()}});
 })();
+</script>
+<script>
+const MI={"Napa / Ace (প্যারাসিটামল)":"জ্বর ও ব্যথা কমায়। সতর্কতা: বেশি খেলে লিভারের ক্ষতি হয়।",
+"Seclo (ওমিপ্রাজল)":"পাকস্থলীর অ্যাসিড কমায়। সাধারণত খাবারের আগে।",
+"Sergel / Maxpro (ইসোমিপ্রাজল)":"গ্যাস্ট্রিক ও বুকজ্বালা কমায়। সাধারণত খাবারের আগে।",
+"Alatrol (সেটিরিজিন)":"অ্যালার্জি, হাঁচি ও চুলকানি কমায়। সতর্কতা: ঘুম আসতে পারে।",
+"Monas (মন্টিলুকাস্ট)":"হাঁপানি নিয়ন্ত্রণ ও অ্যালার্জিতে। হঠাৎ শ্বাসকষ্টের ওষুধ নয়।",
+"মেটফরমিন":"ডায়াবেটিসে রক্তের শর্করা কমায়। কিডনি রোগে সতর্কতা।",
+"অ্যামলোডিপিন":"উচ্চ রক্তচাপ কমায়। পা ফুলতে পারে। নিজে থেকে বন্ধ করবেন না।",
+"ওরস্যালাইন":"পানি ও লবণের ঘাটতি পূরণ করে। প্যাকেটের নিয়মে গুলবেন।",
+"আয়রন":"রক্তস্বল্পতায়। পায়খানা কালো হতে পারে।",
+"ক্যালসিয়াম + ভিটামিন ডি":"হাড় মজবুত রাখে। কোষ্ঠকাঠিন্য হতে পারে।"};
+const mh=x=>String(x||"").replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+SV.med=S('<rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>');
+document.head.insertAdjacentHTML("beforeend",`<style>
+.mc{padding:18px;margin-bottom:12px;text-align:left}
+.mhead{display:flex;gap:16px;align-items:center}
+.mring{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--bd) 0);box-shadow:0 0 24px rgba(91,91,255,.35)}
+.mring b{width:74px;height:74px;border-radius:50%;background:#0b0e24;color:#fff;display:grid;place-items:center;font-size:20px}
+.min{width:100%;box-sizing:border-box;padding:12px 14px;margin-top:8px;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+.mchips{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+.mchips button{flex:none;border:0;cursor:pointer;font:600 12px inherit}
+.mtime{font:700 28px ui-monospace,monospace;color:var(--ac);letter-spacing:-1px}
+.mdone{opacity:.65}
+.mrow{display:flex;gap:8px;margin-top:10px}.mrow .btn:first-child,.mc>.btn{flex:1;width:100%}
+.mc>.btn{margin-top:10px}
+</style>`);
+const mTime=t=>{const [h,m]=t.split(":").map(Number);return H12?`${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`:t};
+V.med=()=>{if(!key)return V.docs();const d=ymd(td0()),all=[...MED].sort((a,b)=>a.time.localeCompare(b.time)),n=all.filter(m=>m.done===d).length;
+return `<div class="glass wid mc mhead"><div class="mring" style="--p:${all.length?n/all.length*100:0}"><b>${n}/${all.length}</b></div><div><h2 class="grad">${B("আজকের ডোজ","Today's doses")}</h2><p id="mnext"></p></div></div>`+
+all.map(m=>`<div class="glass wid mc ${m.done===d?"mdone":""}"><div class="mtime">${mTime(m.time)}</div><h3>${mh(m.name)}</h3><p>${mh(m.note||MI[m.name]||B("তথ্য নেই। ফার্মাসিস্টকে জিজ্ঞেস করুন।","No info. Ask a pharmacist."))}</p><div class="mrow"><button class="btn ${m.done===d?"g":""}" data-med="take" data-id="${m.id}">${m.done===d?"✓ "+B("খাওয়া হয়েছে","Taken"):B("খেয়েছি","Mark taken")}</button><button class="btn g s" data-med="del" data-id="${m.id}" aria-label="${B("মুছুন","Delete")}">🗑️</button></div></div>`).join("")+
+`<div class="glass wid mc"><h3>${B("নতুন ওষুধ","New medicine")}</h3><div class="mchips">${Object.keys(MI).map(k=>`<button class="pill" data-med="pick" data-n="${k}">${k.split(" (")[0]}</button>`).join("")}</div><input class="min" id="mn" placeholder="${B("ওষুধের নাম","Medicine name")}"><input class="min" id="mt" type="time"><input class="min" id="mnote" placeholder="${B("গুণাগুণ / ডাক্তারের নির্দেশ (ঐচ্ছিক)","Notes (optional)")}"><button class="btn" data-med="add">＋ ${B("যোগ করুন","Add")}</button></div>`+
+`<p>${B("তথ্য সাধারণ ধারণার জন্য; ডাক্তারের পরামর্শ মানুন। অ্যাপ বন্ধ থাকলে রিমাইন্ডার বাজে না।","General information only; follow your doctor. No reminder when the app is closed.")}</p>`};
+setInterval(()=>{const el=document.getElementById("mnext");if(!el||!key)return;const t=new Date(),now=t.getHours()*60+t.getMinutes(),d=ymd(td0());
+const w=MED.filter(m=>m.done!==d).map(m=>{const [h,i]=m.time.split(":");return{m,x:h*60+ +i-now}}).sort((a,b)=>a.x-b.x)[0];
+el.textContent=!MED.length?B("নিচে প্রথম ওষুধ যোগ করুন","Add your first medicine below"):!w?B("আজকের সব ডোজ শেষ ✓","All done today ✓"):w.x<=0?"⏰ "+B("এখন বাকি: ","Due now: ")+w.m.name:"⏳ "+Math.floor(w.x/60)+B(" ঘণ্টা ","h ")+(w.x%60)+B(" মিনিট পর: "," min: ")+w.m.name},1000);
+document.addEventListener("click",async e=>{const x=e.target.closest("[data-med]");if(!x||!key)return;const a=x.dataset.med,m=MED.find(q=>q.id===x.dataset.id);
+if(a==="pick"){document.getElementById("mn").value=x.dataset.n;return}
+if(a==="add"){const g=i=>document.getElementById(i).value.trim(),name=g("mn"),time=g("mt");if(!name||!time){alert(B("নাম ও সময় দিন","Enter name and time"));return}MED.push({id:rnd(10),name,time,note:g("mnote")})}
+else if(a==="take"&&m)m.done=m.done===ymd(td0())?"":ymd(td0());
+else if(a==="del"&&m){if(!confirm(B("মুছে ফেলবেন?","Delete?")))return;await markDeleted("med",m.id);MED=MED.filter(q=>q!==m)}
+vault.med=await seal(key,MED);await persist();window.__lh=null;render()});
+</script>
+<script>
+(()=>{const ok=()=>"Notification" in window&&Notification.permission==="granted";
+const card=()=>`<div class="glass wid" style="padding:16px;margin-bottom:12px"><h3>🔔 ${B("নোটিফিকেশন","Notifications")}</h3><button class="btn ${ok()?"g":""}" data-nt style="width:100%">${ok()?"✓ "+B("চালু আছে (পরীক্ষা করুন)","On (send test)"):B("নোটিফিকেশন চালু করুন","Turn on notifications")}</button></div>`;
+const vs=V.set,vm=V.med;V.set=()=>card()+vs();V.med=()=>key?vm()+card():vm();
+const send=async(body,tag)=>{const o={body,tag,vibrate:[200,100,200]};try{const r=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(r)await r.showNotification("Antor ID",o);else new Notification("Antor ID",o)}catch(_){}};
+document.addEventListener("click",async e=>{if(!e.target.closest("[data-nt]"))return;
+if(!("Notification" in window)){alert(B("এই ব্রাউজারে নোটিফিকেশন নেই। iPhone হলে অ্যাপটি Home Screen-এ যোগ করে খুলুন।","Notifications unavailable. On iPhone, add the app to the Home Screen first."));return}
+const p=await Notification.requestPermission();if(p==="granted")send(B("নোটিফিকেশন চালু হয়েছে ✓","Notifications are on ✓"),"test");else alert(B("ব্রাউজারের সাইট সেটিংস থেকে Notification Allow করুন।","Allow notifications in the browser's site settings."));window.__lh=null;render()});
+/* only times are kept outside the vault, never medicine names */
+setInterval(()=>{try{const d=ymd(td0());if(key)localStorage.setItem("mrt",JSON.stringify(MED.map(m=>({t:m.time,d:m.done||""}))));
+if(!ok())return;const n=new Date(),now=n.getHours()*60+n.getMinutes();
+for(const x of JSON.parse(localStorage.getItem("mrt")||"[]")){const [h,i]=x.t.split(":"),late=now-(h*60+ +i),k="mn_"+d;
+const sent=(localStorage.getItem(k)||"").split(",");if(late>=0&&late<30&&x.d!==d&&!sent.includes(x.t)){localStorage.setItem(k,[...sent,x.t].join(","));send(B("ওষুধ খাওয়ার সময় হয়েছে 💊","Time for your medicine 💊"),"med"+x.t)}}}catch(_){}},15000)})();
 </script>
 </body></html>

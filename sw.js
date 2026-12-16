@@ -1,4 +1,4 @@
-const C="antor-v19";
+const C="antor-v22";
 self.addEventListener("install",e=>e.waitUntil(
  caches.open(C).then(c=>Promise.all(["./","index.html"].map(u=>fetch(u,{cache:"reload"}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting())
 ));
@@ -20,3 +20,4 @@ self.addEventListener("fetch",e=>{
   fetch(r,{cache:"no-cache"}).then(x=>{clearTimeout(t);/* clone BEFORE the page starts reading the body, otherwise the cache copy silently fails */if(x&&x.ok){const cl=x.clone();caches.open(C).then(k=>k.put(r,cl)).catch(()=>{})}if(!done){done=true;res(x)}}).catch(()=>{clearTimeout(t);fb().then(m=>{if(!done){done=true;res(m||Response.error())}})})
  }));
 });
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(clients.matchAll({type:"window"}).then(l=>l[0]?l[0].focus():clients.openWindow("./")))});
