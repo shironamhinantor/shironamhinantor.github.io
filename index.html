@@ -1138,7 +1138,53 @@ Object.assign(window,{markDeleted,fileKey,itemKey,profPush,vclean,pullFrom});
   const x=len,M=3+N*3;add(`xref\n0 ${M}\n0000000000 65535 f \n`+off.slice(1,M).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${M}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new File(parts,"scan-"+new Date().toISOString().slice(0,10)+".pdf",{type:"application/pdf"})}
  document.addEventListener("change",async e=>{if(!e.target||e.target.id!=="scn"||!key)return;const fs=[...e.target.files],m=$("#scs");if(!fs.length)return;try{if(m)m.textContent="…";await addFiles([await mkPdf(fs)]);$("#dlg").close()}catch(x){if(m)m.textContent=String(x.message||x)}});
  V.home=(h=>()=>h()+(key?`<div class="glass"><h2>${B("আরও টুল","More tools")}${(()=>{try{const n=(TL?TL.r:[]).filter(r=>left(r)<=30).length;return n?` <span style="color:#ff6b6b">● ${n}</span>`:""}catch(_){return""}})()}</h2><div class="acts"><button class="btn g s" data-a="x_t_rem">⏰ ${B("রিমাইন্ডার","Reminders")}</button><button class="btn g s" data-a="x_t_pw">🔑 ${B("পাসওয়ার্ড","Passwords")}</button><button class="btn g s" data-a="x_t_scan">📷 ${B("স্ক্যান→PDF","Scan→PDF")}</button><button class="btn g s" data-a="x_t_id">🪪 ID</button><button class="btn g s" data-a="x_t_vcf">👤 vCard</button><button class="btn g s" data-a="x_t_cv"><i class="ei"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></i> ${B("সিভি মেকার","CV maker")}</button><button class="btn g s" data-a="x_t_bd">🎂 ${B("জন্মদিন","Birthdays")}</button><button class="btn g s" data-a="x_t_log">🧾 ${B("লগ","Log")}</button></div></div>`:""))(V.home);
- V.contact=(h=>()=>{const x=h();return x?x+`<div class="glass"><button class="btn g" data-a="x_t_vcf" style="width:100%">👤 ${B("কন্টাক্টে সেভ (vCard)","Save contact (vCard)")}</button></div>`:x})(V.contact);
+ 
+/* ---------- Birthdays (native view, same design as the app) ---------- */
+(function(){
+var K="antor_bd_v1",bd=[],vw="list",sid=null,RL=[["Father","বাবা"],["Mother","মা"],["Son","ছেলে"],["Daughter","মেয়ে"],["Brother","ভাই"],["Sister","বোন"],["Friend","বন্ধু"],["Other","অন্যান্য"]];
+try{bd=JSON.parse(localStorage.getItem(K)||"[]");if(!Array.isArray(bd))bd=[]}catch(_){bd=[]}
+var sv=function(){try{localStorage.setItem(K,JSON.stringify(bd))}catch(_){}};
+var E=function(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var fmt=function(d){return d.toLocaleDateString(L==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"short",year:"numeric"})};
+var num=function(n){return Number(n).toLocaleString(L==="bn"?"bn-BD":"en")};
+var pdt=function(x){var a=x.split("-");return new Date(+a[0],+a[1]-1,+a[2])};
+var day0=function(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+var nxt=function(x){var b=pdt(x),t=day0(),n=new Date(t.getFullYear(),b.getMonth(),b.getDate());if(n<t)n=new Date(t.getFullYear()+1,b.getMonth(),b.getDate());return{d:n,days:Math.round((n-t)/864e5)}};
+var age=function(x){var b=pdt(x),t=day0(),a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+var ini=function(n){var w=String(n).trim().split(/\s+/);return E(((w[0]||"?").charAt(0)+(w[1]?w[1].charAt(0):"")).toUpperCase())};
+var grd=function(id){var h=(id*47)%360;return "background:linear-gradient(135deg,hsl("+h+" 80% 58%),hsl("+((h+55)%360)+" 80% 52%))"};
+var rl=function(k){for(var i=0;i<RL.length;i++)if(RL[i][0]===k)return B(RL[i][1],k);return ""};
+var left=function(n){return n.days===0?B("🎉 আজ!","🎉 Today!"):B(num(n.days)+" দিন","in "+n.days+"d")};
+function bar(r){return '<div class="glass" style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:12px 14px"><button class="btn g s" data-bd="'+(r?"list":"home")+'">← '+(r?B("পেছনে","Back"):B("হোম","Home"))+'</button><b>'+B("জন্মদিন","Birthdays")+'</b>'+(r?'<span style="width:70px"></span>':'<button class="btn s" data-bd="add">+ '+B("যোগ","Add")+'</button>')+'</div>'}
+function addV(){var o="";for(var i=0;i<RL.length;i++)o+='<option value="'+RL[i][0]+'">'+B(RL[i][1],RL[i][0])+'</option>';
+return bar(1)+'<div class="glass"><h2>'+B("নতুন জন্মদিন","New birthday")+'</h2><label class="fl">'+B("নাম","Name")+'<input id="bd_n" maxlength="60" autocomplete="off"></label><label class="fl">'+B("জন্ম তারিখ","Date of birth")+'<input id="bd_d" type="date"></label><label class="fl">'+B("সম্পর্ক","Relation")+'<select id="bd_r">'+o+'</select></label><label class="fl">'+B("বিশেষ নোট (ঐচ্ছিক)","Special note (optional)")+'<input id="bd_o" maxlength="120" autocomplete="off"></label><label class="fl" style="display:flex;align-items:center;gap:10px"><input id="bd_m" type="checkbox" checked style="width:auto;margin:0"> '+B("রিমাইন্ডার চালু","Reminder on")+'</label><div class="acts"><button class="btn" data-bd="save">'+B("সংরক্ষণ","Save")+'</button><button class="btn g" data-bd="list">'+B("বাতিল","Cancel")+'</button></div></div>'}
+function detV(p){var n=nxt(p.dob);
+return bar(1)+'<div class="glass" style="text-align:center"><div class="bda lg" style="'+grd(p.id)+'">'+ini(p.name)+'</div><h1 class="grad" style="margin-top:14px">'+E(p.name)+'</h1><p>'+E(rl(p.rel))+'</p><span class="pill">'+left(n)+'</span></div><div class="glass"><h2>'+B("বিবরণ","Details")+'</h2>'+row(B("জন্ম তারিখ","Date of birth"),fmt(pdt(p.dob)))+row(B("বয়স","Age"),num(age(p.dob)))+row(B("পরবর্তী জন্মদিন","Next birthday"),fmt(n.d))+row(B("রিমাইন্ডার","Reminder"),p.rem?B("চালু","On"):B("বন্ধ","Off"))+(p.note?row(B("নোট","Note"),E(p.note)):"")+'</div><div class="acts"><button class="btn r" data-bd="del" data-id="'+p.id+'">'+B("মুছুন","Delete")+'</button></div>'}
+V.bday=function(){
+if(vw==="add")return addV();
+if(vw==="det"){var q=bd.filter(function(z){return z.id===sid})[0];if(q)return detV(q);vw="list"}
+var l=bd.slice().sort(function(a,b){return nxt(a.dob).days-nxt(b.dob).days});
+if(!l.length)return bar()+'<div class="glass lock"><div class="big">🎂</div><h1>'+B("জন্মদিন","Birthdays")+'</h1><p>'+B("পরিবার ও বন্ধুদের জন্মদিন এখানে রাখুন।","Keep family and friends’ birthdays here.")+'</p><button class="shb" data-bd="add" style="margin-top:16px"><i>'+S('<path d="M12 5v14M5 12h14"/>')+'</i><span>'+B("প্রথম জন্মদিন যোগ করুন","Add the first birthday")+'</span><em>›</em></button></div>';
+var f=l[0],fn=nxt(f.dob),t0=l.filter(function(z){return nxt(z.dob).days===0}),m30=l.filter(function(z){return nxt(z.dob).days<=30}).length;
+var h=bar()+(t0.length?'<div class="cab">🎉 '+B("আজ জন্মদিন: ","Birthday today: ")+t0.map(function(z){return E(z.name)}).join(", ")+'</div>':"")+
+'<div class="glass hero big"><div class="ring"><div class="bda" style="'+grd(f.id)+'">'+ini(f.name)+'</div></div><div><p class="hi">'+B("পরবর্তী জন্মদিন","Next birthday")+'</p><h1 class="grad">'+E(f.name)+'</h1><p>'+fmt(fn.d)+' • '+B("বয়স হবে ","turns ")+num(age(f.dob)+1)+'</p><span class="pill">'+left(fn)+'</span></div></div>'+
+'<div class="two"><div class="glass wid"><div style="font-size:32px;font-weight:700;letter-spacing:-1px">'+num(l.length)+'</div><div id="dt">'+B("মোট সদস্য","People")+'</div></div><div class="glass wid"><div style="font-size:32px;font-weight:700;letter-spacing:-1px">'+num(m30)+'</div><div id="vs">'+B("৩০ দিনের মধ্যে","Within 30 days")+'</div></div></div>'+
+'<div class="glass"><h2>'+B("সব জন্মদিন","All birthdays")+'</h2>';
+l.forEach(function(z){var n=nxt(z.dob);h+='<div class="cae" data-bd="det" data-id="'+z.id+'" style="cursor:pointer"><span class="bda sm" style="'+grd(z.id)+'">'+ini(z.name)+'</span><div><b>'+E(z.name)+'</b><small>'+fmt(pdt(z.dob))+' • '+B("বয়স ","Age ")+num(age(z.dob))+'</small></div>'+(n.days<=30?'<span class="bg">'+left(n)+'</span>':'<span style="color:var(--mut);font-size:13px">'+left(n)+'</span>')+'</div>'});
+return h+'</div>'};
+var st=document.createElement("style");st.textContent=".bda{display:grid;place-items:center;color:#fff;font-weight:700;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.35)}.bda.sm{width:44px;height:44px;border-radius:15px;font-size:16px}.bda.lg{width:96px;height:96px;border-radius:32px;font-size:34px;margin:0 auto;box-shadow:0 0 40px rgba(91,91,255,.45),inset 0 1px 0 rgba(255,255,255,.35)}.ring .bda{position:relative;width:96px;height:96px;border-radius:32px;font-size:32px;box-shadow:none}";document.head.appendChild(st);
+document.addEventListener("click",function(e){var x=e.target.closest&&e.target.closest('[data-bd],[data-a="x_t_bd"]');if(!x)return;e.stopPropagation();e.preventDefault();var a=x.dataset.bd||"open",id=+x.dataset.id;
+if(a==="open"){tab="bday";vw="list"}
+else if(a==="home")tab="home";
+else if(a==="add"||a==="list")vw=a;
+else if(a==="det"){vw="det";sid=id}
+else if(a==="del"){if(!confirm(B("এই জন্মদিনটি মুছে ফেলবেন?","Delete this birthday?")))return;bd=bd.filter(function(z){return z.id!==id});sv();vw="list"}
+else if(a==="save"){var n=document.getElementById("bd_n").value.trim(),d=document.getElementById("bd_d").value;if(!n||!d){alert(B("নাম ও জন্ম তারিখ দিন","Enter a name and date of birth"));return}
+bd.push({id:Date.now(),name:n,dob:d,rel:document.getElementById("bd_r").value,note:document.getElementById("bd_o").value.trim(),rem:document.getElementById("bd_m").checked?1:0});sv();vw="list"}
+scrollTo(0,0);render()},true);
+})();
+
+V.contact=(h=>()=>{const x=h();return x?x+`<div class="glass"><button class="btn g" data-a="x_t_vcf" style="width:100%">👤 ${B("কন্টাক্টে সেভ (vCard)","Save contact (vCard)")}</button></div>`:x})(V.contact);
 
  window.qrV=()=>{const p=pr(),n=rv("name","name"),e=s=>String(s||"").replace(/[\\;,]/g,"\\$&").replace(/\n/g," "),v=["BEGIN:VCARD","VERSION:3.0","FN:"+e(n),"N:;"+e(n)+";;;"];if(p.role)v.push("TITLE:"+e(p.role));if(p.phone)v.push("TEL;TYPE=CELL:"+p.phone);if(p.email)v.push("EMAIL:"+p.email);v.push("URL:"+location.origin+location.pathname,"END:VCARD");let q="";try{const x=qrcode(0,"M");x.addData(v.join("\n"));x.make();q=x.createSvgTag(6,2)}catch(_){q=`<p>${B("QR লাইব্রেরি লোড হয়নি — একবার অনলাইনে অ্যাপ খুলুন","QR library not loaded — open the app once online")}</p>`}
   win("<i class=\"ei\">"+S(QRI)+"</i> "+B("QR কোড","QR code"),`${window.qrChips("v")}<div class="qr">${q}</div><p style="text-align:center;font-size:13px">${B("স্ক্যান করলে ফোনে সরাসরি \"কন্টাক্ট যোগ করুন\" আসবে (যতবার খুশি স্ক্যান করা যাবে)","Scanning offers \"Add contact\" on the phone (can be scanned any number of times)")}</p>`)};
@@ -1308,219 +1354,5 @@ setInterval(()=>{try{const d=ymd(td0());if(key)localStorage.setItem("mrt",JSON.s
 if(!ok())return;const n=new Date(),now=n.getHours()*60+n.getMinutes();
 for(const x of JSON.parse(localStorage.getItem("mrt")||"[]")){const [h,i]=x.t.split(":"),late=now-(h*60+ +i),k="mn_"+d;
 const sent=(localStorage.getItem(k)||"").split(",");if(late>=0&&late<30&&x.d!==d&&!sent.includes(x.t)){localStorage.setItem(k,[...sent,x.t].join(","));send(B("ওষুধ খাওয়ার সময় হয়েছে 💊","Time for your medicine 💊"),"med"+x.t)}}}catch(_){}},15000)})();
-</script>
-<style>
-#bdOv{position:fixed;inset:0;z-index:2000;background:#0a1030;display:flex;flex-direction:column}
-#bdOv[hidden]{display:none}
-#bdBar{flex:none;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#0a1030;border-bottom:1px solid rgba(160,150,255,.25)}
-#bdBar button{border:0;border-radius:14px;padding:8px 14px;background:rgba(255,255,255,.12);color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer}
-#bdBar b{color:#fff;font:600 15px system-ui,sans-serif}
-#bdFr{flex:1;width:100%;border:0;background:#0a1030}
-</style>
-<div id="bdOv" hidden><div id="bdBar"><button id="bdX"></button><b>Family Birthday Memories</b></div><iframe id="bdFr" title="Family Birthday Memories"></iframe></div>
-<script type="text/plain" id="bdSrc"><!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Family Birthday Memories</title>
-<meta name="claude:search" content="A glowing dark glass mobile app for family birthdays with an illustrated cake, balloons and flowers. Family list with ages, add a birthday, next birthday countdown, memories gallery, reminders, On This Day card and settings. Similar to a birthday reminder app.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{--mut:#bdb8ea;--line:rgba(190,170,255,.28);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--mut:#bdb8ea}}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{font-family:Poppins,system-ui,sans-serif;background:#04061a;color:#fff;display:flex;justify-content:center}
-#phone{width:100%;max-width:430px;height:100%;position:relative;overflow:hidden;background:linear-gradient(#0a1030,#120c3c 60%,#1a0f45)}
-#phone::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 6%,#5b34d6bb 0,transparent 38%),radial-gradient(circle at 98% 28%,#ec489966 0,transparent 30%),radial-gradient(circle at 5% 88%,#2f7bff77 0,transparent 36%),radial-gradient(circle at 95% 96%,#a855f788 0,transparent 36%)}
-#phone::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent),radial-gradient(2px 2px at 90% 44%,#ffd6f0,transparent),radial-gradient(1.5px 1.5px at 6% 52%,#fff,transparent),radial-gradient(2px 2px at 60% 70%,#c9d8ff,transparent),radial-gradient(1.5px 1.5px at 30% 90%,#fff,transparent)}
-#app{position:relative;z-index:1;height:100%;overflow-y:auto;padding:14px 16px 100px}
-#app::-webkit-scrollbar{display:none}
-.glass{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(10px);box-shadow:0 8px 28px rgba(5,5,40,.5),inset 0 1px 0 rgba(255,255,255,.16)}
-.hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.hdr h2{flex:1;text-align:center;font-size:18px;font-weight:600}
-.hdr small{display:block;font-size:12px;color:var(--mut);font-weight:400}
-.ib{width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font-size:20px;cursor:pointer;flex:none}
-.plus{background:linear-gradient(135deg,#2f7bff,#7c5cff);border:0;box-shadow:0 4px 16px #3b7bff88;font-size:26px}
-.hero{text-align:center;position:relative;padding-top:4px}
-.hero h1{font-family:'Dancing Script',cursive;font-size:44px;line-height:1;font-weight:700;text-shadow:0 0 22px #ff7ad9cc,0 2px 0 #0006}
-.hero p{font-family:'Dancing Script',cursive;font-size:19px;color:#e0dbff;margin-top:6px}
-.stage{position:relative;height:200px;margin:4px 0 2px;display:grid;place-items:center}
-.stage::before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(#ff7ad966,transparent 65%)}
-.stage .cakew{position:relative;animation:pop .9s cubic-bezier(.2,1.4,.4,1) both}
-.stage .fl1{position:absolute;left:-6px;bottom:-4px}.stage .fl2{position:absolute;right:56px;bottom:-6px}.stage .gf{position:absolute;right:-2px;bottom:4px}.stage .bl{position:absolute;left:0;top:0}
-@keyframes pop{from{transform:scale(.7) translateY(20px);opacity:0}}
-.flame{transform-origin:50% 100%;animation:fl .7s ease-in-out infinite alternate}
-@keyframes fl{to{transform:scale(1.15,.88) rotate(5deg)}}
-.next{display:flex;gap:12px;align-items:center;padding:12px;margin:10px 0 14px;border:1px solid transparent;border-radius:22px;background:linear-gradient(#251563,#3a1670) padding-box,linear-gradient(135deg,#8b5cf6,#ec4899) border-box;box-shadow:0 8px 30px #7c3aed55;cursor:pointer}
-.next small{color:var(--mut);font-size:13px}.next b{display:block;font-size:20px;line-height:1.25}.next span{font-size:13px}
-.av{border-radius:50%;flex:none;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 3px #8b5cf666,0 6px 18px #0008;background:#fff2}
-.av svg{display:block}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{position:relative;overflow:hidden;border:1px solid #fff4;border-radius:22px;padding:14px 8px;color:#fff;font:600 14px Poppins;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;box-shadow:0 8px 22px #0006,inset 0 1px 0 #fff5}
-.tile::after{content:"";position:absolute;inset:0 0 50%;background:linear-gradient(#fff3,transparent)}
-.tile i{font-style:normal;font-size:34px;filter:drop-shadow(0 3px 4px #0006)}
-.quote{text-align:center;margin-top:16px;font-family:'Dancing Script',cursive;font-size:21px;color:#e8e4ff}
-.nav{position:absolute;z-index:5;bottom:10px;left:12px;right:12px;display:flex;padding:8px 6px;border-radius:28px;background:rgba(14,14,56,.88);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 10px 30px #000a;margin-bottom:env(safe-area-inset-bottom,0px)}
-.nav a{color:var(--mut);text-decoration:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:1px;flex:1;padding:6px 0;border-radius:20px}
-.nav a i{font-style:normal;font-size:21px}.nav a.on{color:#fff;background:linear-gradient(135deg,#6d5cff88,#ec489966);box-shadow:0 0 16px #8b5cf6aa}
-.row{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;cursor:pointer}
-.row .m{flex:1;min-width:0}.row b{font-size:16px;display:block}.row span{font-size:13px;color:var(--mut)}
-.badge{background:linear-gradient(135deg,#2f7bff,#7c5cff);border-radius:12px;padding:6px 10px;font-size:12px;font-weight:600;box-shadow:0 4px 12px #3b7bff77}
-.mini{width:44px;height:44px;flex:none}
-.field{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:12px}
-.field .fi{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#6d5cff66,#ec489944);flex:none}
-.field label{font-size:13px;font-weight:500;display:block;color:#fff}
-.field input,.field select{width:100%;background:none;border:0;outline:0;color:#fff;font:400 14px Poppins;padding:3px 0}
-.field input::placeholder{color:#9a96cf}
-.field select option{color:#000}.field input[type=date]{color-scheme:dark}
-.ph{width:140px;height:140px;margin:6px auto 20px;border-radius:50%;border:2px dashed #b79cff;display:grid;place-items:center;text-align:center;font-size:14px;font-weight:500;background:radial-gradient(#7c5cff55,#7c5cff11);cursor:pointer;box-shadow:0 0 34px #8b5cf688}
-.ph i{font-style:normal;font-size:38px;display:block}
-.sw{appearance:none;width:50px;height:30px;border-radius:15px;background:#4b4f80;position:relative;cursor:pointer;flex:none}
-.sw:checked{background:linear-gradient(90deg,#8b5cf6,#c084fc)}.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw:checked::after{left:23px}
-.btn{width:100%;border:0;border-radius:30px;padding:15px;color:#fff;font:600 17px Poppins;cursor:pointer;background:linear-gradient(90deg,#2f7bff,#8b5cf6 60%,#c04dff);box-shadow:0 8px 24px #7c5cff77,inset 0 1px 0 #fff5;margin-top:6px}
-.tabs{display:flex;gap:10px;margin-bottom:14px}
-.tabs button{flex:1;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;border-radius:22px;padding:10px;font:500 14px Poppins;cursor:pointer}
-.tabs button.on{background:linear-gradient(90deg,#7c3aed,#b45cf0);border-color:transparent;box-shadow:0 4px 16px #8b5cf6aa}
-.gal{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.gal div{aspect-ratio:1;border-radius:20px;display:grid;place-items:center;border:1px solid var(--line);box-shadow:0 8px 20px #0006;overflow:hidden}
-.det{text-align:center;position:relative}
-.det::before{content:"";position:absolute;left:50%;top:-10px;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(#ec489955,transparent 65%)}
-.det .av{margin:0 auto 10px;position:relative}
-.edit{position:absolute;right:calc(50% - 74px);top:96px;width:34px;height:34px;border-radius:50%;background:#8b5cf6;border:2px solid #fff;display:grid;place-items:center;font-size:15px}
-.cd{display:flex;align-items:center;justify-content:space-around;padding:16px;margin:14px 0;text-align:left;border:1px solid transparent;border-radius:22px;background:linear-gradient(#3a1670,#5a1a6e) padding-box,linear-gradient(135deg,#ec4899,#8b5cf6) border-box;box-shadow:0 8px 28px #c0268a55}
-.cd .n{font-size:52px;font-weight:600;line-height:1;text-shadow:0 0 20px #ff7ad9}
-.notify{border:1px solid var(--line);background:#6d5cff55;color:#fff;border-radius:16px;padding:8px 12px;font:500 13px Poppins;cursor:pointer}
-.polaroid{background:#fff;color:#2a1a4a;border-radius:10px;padding:10px 10px 16px;transform:rotate(-2deg);margin:16px 20px;box-shadow:0 14px 40px #000a;position:relative}
-.polaroid .pic{aspect-ratio:1;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,#ffb3d9,#c9a8ff);position:relative}
-.polaroid .pic .ck{position:absolute;left:50%;bottom:-6px;margin-left:-45px}
-.polaroid .dt{display:inline-block;background:#ffc2e2;border-radius:12px;padding:3px 16px;margin:10px 0 2px;font-weight:600}
-.polaroid p{font-family:'Dancing Script',cursive;font-size:24px;line-height:1.15;text-align:center}
-.heart{position:absolute;font-size:26px;filter:drop-shadow(0 2px 6px #0007)}
-.set{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:12px;cursor:pointer}
-.set .m{flex:1;font-size:14px;font-weight:500}.set .m span{display:block;font-size:12px;color:var(--mut);font-weight:400}
-.set .ic{width:46px;height:46px;border-radius:50%;background:radial-gradient(#4f8bff,#2347b8);display:grid;place-items:center;font-size:22px;box-shadow:0 0 16px #3b7bff88;flex:none}
-.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;color:#1a1050;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:500;z-index:9;white-space:nowrap}
-.cf{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;z-index:8;pointer-events:none;animation:fall 2s ease-in forwards}
-@keyframes fall{to{top:104%;opacity:.7}}
-.deco{position:absolute;pointer-events:none}
-:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-</style>
-</head>
-<body>
-<div id="phone"><div id="app"></div><nav class="nav" id="nav"></nav></div>
-<script>
-var COL=[["#6ee7b7","#059669"],["#f9a8d4","#be185d"],["#fcd34d","#b45309"],["#93c5fd","#1d4ed8"],["#c4b5fd","#6d28d9"]];
-var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var DEF=[
-{id:1,name:"My Father",rel:"Father",dob:"1967-01-12",note:"Best dad ever",rem:1},
-{id:2,name:"My Mother",rel:"Mother",dob:"1968-02-18",note:"",rem:1},
-{id:3,name:"My Daughter",rel:"Daughter",dob:"2017-01-25",note:"My little princess ❤️",rem:1},
-{id:4,name:"My Son",rel:"Son",dob:"2010-03-10",note:"",rem:1},
-{id:5,name:"My Brother",rel:"Brother",dob:"1998-04-05",note:"",rem:1},
-{id:6,name:"My Sister",rel:"Sister",dob:"2000-05-12",note:"",rem:1}];
-var P=DEF,GN=6,sel=null;
-try{var s=localStorage.getItem("fbm2");if(s)P=JSON.parse(s);var g=localStorage.getItem("fbm2g");if(g)GN=+g}catch(e){}
-function save(){try{localStorage.setItem("fbm2",JSON.stringify(P));localStorage.setItem("fbm2g",GN)}catch(e){}}
-function pd(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
-function today(){var d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
-function nb(dob){var b=pd(dob),t=today(),n=new Date(t.getFullYear(),b.getMonth(),b.getDate());if(n<t)n.setFullYear(t.getFullYear()+1);return{d:n,days:Math.round((n-t)/864e5)}}
-function age(dob){var b=pd(dob),t=today(),a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a}
-function dm(dob){var b=pd(dob);return String(b.getDate()).padStart(2,"0")+" "+M[b.getMonth()]}
-function full(d){return d.getDate()+" "+M[d.getMonth()]+", "+d.getFullYear()}
-function sorted(){return P.slice().sort(function(a,b){return nb(a.dob).days-nb(b.dob).days})}
-/* illustrations */
-function cake(w){var c="";for(var i=0;i<5;i++){var x=66+i*17;c+='<rect x="'+x+'" y="38" width="7" height="28" rx="3" fill="'+(i%2?"#f9a8d4":"#fde68a")+'"/><g class="flame"><ellipse cx="'+(x+3.5)+'" cy="30" rx="4.5" ry="8" fill="#fbbf24"/><ellipse cx="'+(x+3.5)+'" cy="32" rx="2" ry="4.5" fill="#fff7cc"/></g>'}
-var b="";for(var j=0;j<7;j++)b+='<circle cx="'+(38+j*21)+'" cy="136" r="5" fill="'+(j%2?"#fff":"#ef4444")+'"/>';
-return '<svg viewBox="0 0 200 165" width="'+w+'" class="cakeSvg"><defs><linearGradient id="cg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd6ea"/><stop offset="1" stop-color="#f06aa8"/></linearGradient><linearGradient id="cg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3fa"/><stop offset="1" stop-color="#f7a8cf"/></linearGradient></defs><ellipse cx="100" cy="152" rx="92" ry="11" fill="#c4b5fd" opacity=".55"/><rect x="22" y="100" width="156" height="50" rx="15" fill="url(#cg1)"/><path d="M22 114q13 17 26 0t26 0 26 0 26 0 26 0 26 0v7H22z" fill="#fff"/>'+b+'<rect x="46" y="62" width="108" height="42" rx="13" fill="url(#cg2)"/><path d="M46 76q13 15 27 0t27 0 27 0 27 0v6H46z" fill="#fff"/>'+c+'</svg>'}
-function balloons(w){return '<svg viewBox="0 0 70 100" width="'+w+'"><path d="M22 42q4 30 14 52M45 48q-6 24-8 46M34 36q2 30 2 58" stroke="#ffffff99" fill="none" stroke-width="1.2"/><ellipse cx="22" cy="26" rx="16" ry="20" fill="#f472b6"/><ellipse cx="46" cy="32" rx="16" ry="20" fill="#60a5fa"/><ellipse cx="34" cy="18" rx="14" ry="18" fill="#fbbf24"/><ellipse cx="16" cy="19" rx="4" ry="6" fill="#fff" opacity=".5"/><ellipse cx="40" cy="25" rx="4" ry="6" fill="#fff" opacity=".5"/><ellipse cx="29" cy="11" rx="3.5" ry="5" fill="#fff" opacity=".5"/></svg>'}
-function gift(w){return '<svg viewBox="0 0 80 80" width="'+w+'"><rect x="12" y="34" width="56" height="40" rx="6" fill="#e11d74"/><rect x="8" y="24" width="64" height="14" rx="5" fill="#fb4f9a"/><rect x="36" y="24" width="8" height="50" fill="#fde68a"/><path d="M40 24q-22-22-24-6t24 6q22-22 24-6t-24 6z" fill="none" stroke="#fde68a" stroke-width="5"/></svg>'}
-function flower(w,c){c=c||"#f472b6";var p="";for(var i=0;i<6;i++)p+='<ellipse cx="0" cy="-11" rx="6.5" ry="10" fill="'+c+'" transform="rotate('+i*60+')"/>';return '<svg viewBox="-24 -24 48 48" width="'+w+'">'+p+'<circle r="6" fill="#fde047"/></svg>'}
-function face(p){var r=p.rel||"",k={Father:"b",Brother:"b",Mother:"h",Daughter:"l",Sister:"l"}[r]||"s",sk=["#e8b48a","#f2c9a4","#d9a07a","#f6d3b5"][p.id%4],hc=["#2a1b12","#3b2416","#1c1410"][p.id%3],cl=COL[p.id%5][1],o='<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="'+COL[p.id%5][0]+'" opacity=".75"/>';
-if(k=="l")o+='<path d="M26 52q-3-36 24-36t24 36v40q-12 5-24 5t-24-5z" fill="'+hc+'"/>';
-if(k=="h")o+='<path d="M20 58q-3-44 30-44t30 44q0 28-30 32-30-4-30-32z" fill="#f5f3ff"/>';
-o+='<path d="M10 100q4-27 40-27t40 27z" fill="'+cl+'"/><rect x="43" y="62" width="14" height="16" fill="'+sk+'"/><ellipse cx="50" cy="50" rx="19" ry="22" fill="'+sk+'"/>';
-if(k=="s"||k=="b")o+='<path d="M30 46q0-27 20-27t20 27q-6-13-20-13t-20 13z" fill="'+hc+'"/>';
-if(k=="l")o+='<path d="M31 46q2-24 19-24t19 24q-8-9-19-9t-19 9z" fill="'+hc+'"/><circle cx="66" cy="29" r="6" fill="#f472b6"/><circle cx="66" cy="29" r="2.2" fill="#fde047"/>';
-if(k=="h")o+='<path d="M31 44q2-22 19-22t19 22q-8-8-19-8t-19 8z" fill="#f5f3ff"/>';
-if(k=="b")o+='<path d="M31 54q2 24 19 24t19-24q-4 12-19 12t-19-12z" fill="'+hc+'"/>';
-if(r=="Father")o+='<g fill="none" stroke="#1f2937" stroke-width="1.8"><circle cx="42" cy="50" r="6.5"/><circle cx="58" cy="50" r="6.5"/><path d="M48.5 50h3"/></g>';
-o+='<circle cx="42" cy="50" r="2.4" fill="#2a1b12"/><circle cx="58" cy="50" r="2.4" fill="#2a1b12"/><ellipse cx="37" cy="58" rx="4" ry="2.6" fill="#f472b6" opacity=".45"/><ellipse cx="63" cy="58" rx="4" ry="2.6" fill="#f472b6" opacity=".45"/><path d="M42 60q8 7 16 0" stroke="#8a3b3b" fill="none" stroke-width="2" stroke-linecap="round"/></svg>';return o}
-function av(p,sz){return '<div class="av" style="width:'+sz+'px;height:'+sz+'px">'+face(p)+'</div>'}
-function scene(i){var k=i%6;return k==0||k==3?cake(96):k==1||k==5?balloons(70):k==2?gift(80):flower(86,"#a78bfa")}
-function gcol(i){var c=COL[i%5];return 'background:linear-gradient(135deg,'+c[0]+'55,'+c[1]+'aa)'}
-function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.getElementById("phone").appendChild(d);setTimeout(function(){d.remove()},1800)}
-function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;var ph=document.getElementById("phone"),cs=["#f472b6","#60a5fa","#fbbf24","#a78bfa","#34d399"];for(var i=0;i<38;i++){var d=document.createElement("i");d.className="cf";d.style.cssText="left:"+Math.random()*100+"%;background:"+cs[i%5]+";animation-delay:"+Math.random()*.7+"s;transform:rotate("+Math.random()*360+"deg)";ph.appendChild(d);setTimeout(function(x){x.remove()},2900,d)}}
-function hdr(t,sub,right){return '<div class="hdr"><button class="ib" aria-label="Back" data-act="back">←</button><h2>'+t+(sub?'<small>'+sub+'</small>':'')+'</h2>'+(right||'<span style="width:40px"></span>')+'</div>'}
-var V={
-home:function(){var n=sorted()[0],x=nb(n.dob);
-return '<div class="hero"><h1>Family <span style="color:#ff7ad9">♡</span><br>Birthday Memories</h1><p>Celebrate • Remember • Cherish</p></div>'+
-'<div class="stage"><span class="deco bl">'+balloons(52)+'</span><span class="deco fl1">'+flower(54)+'</span><span class="deco fl2">'+flower(40,"#fb923c")+'</span><span class="deco gf">'+gift(52)+'</span><div class="cakew">'+cake(190)+'</div></div>'+
-'<div class="next" data-go="detail" data-sel="'+n.id+'">'+av(n,66)+'<div><small>Next Birthday</small><b>'+n.name+'</b><span>in '+x.days+' Days • '+full(x.d)+'</span></div></div>'+
-'<div class="grid"><button class="tile" style="background:linear-gradient(135deg,#7c4dff,#4527a0)" data-go="family"><i>👨‍👩‍👧</i>Family Members</button>'+
-'<button class="tile" style="background:linear-gradient(135deg,#2fb86b,#0f6b4a)" data-go="gallery"><i>🖼️</i>Memories Gallery</button>'+
-'<button class="tile" style="background:linear-gradient(135deg,#f59a2c,#c2410c)" data-go="reminders"><i>🔔</i>Reminders</button>'+
-'<button class="tile" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)" data-go="today"><i>✨</i>On This Day</button></div>'+
-'<p class="quote">Life is better with family… 💗</p>'},
-family:function(){return hdr("Our Family","Birthday Members",'<button class="ib plus" aria-label="Add birthday" data-go="add">+</button>')+
-sorted().map(function(p){var x=nb(p.dob);return '<div class="glass row" data-go="detail" data-sel="'+p.id+'">'+av(p,60)+'<div class="m"><b>'+p.name+'</b><span>'+dm(p.dob)+'</span><br><span>(Age: '+age(p.dob)+')</span></div>'+(x.days==0?'<span class="badge">🎂 Today</span>':'<span class="mini">'+cake(44)+'</span>')+'</div>'}).join("")},
-add:function(){return '<span class="deco" style="right:0;top:8px">'+balloons(64)+'</span><span class="deco" style="left:-6px;top:70px">'+flower(46,"#34d399")+'</span>'+hdr("Add Birthday","")+'<div class="ph" data-t="Photo upload is coming soon"><div><i>📷</i>Add Photo</div></div>'+
-'<div class="glass field"><span class="fi">🪪</span><div style="flex:1"><label>Name</label><input id="fn" placeholder="Enter name..."></div></div>'+
-'<div class="glass field"><span class="fi">📅</span><div style="flex:1"><label>Date of Birth</label><input id="fd" type="date"></div></div>'+
-'<div class="glass field"><span class="fi">👤</span><div style="flex:1"><label>Relation</label><select id="fr"><option value="">Select relation</option><option>Father</option><option>Mother</option><option>Son</option><option>Daughter</option><option>Brother</option><option>Sister</option><option>Friend</option></select></div></div>'+
-'<div class="glass field"><span class="fi">📝</span><div style="flex:1"><label>Special Note (Optional)</label><input id="fo" placeholder="Write something..."></div></div>'+
-'<div class="glass field"><span class="fi">🔔</span><label style="flex:1;font-size:14px">Add Reminder</label><input type="checkbox" class="sw" id="fm" checked style="width:50px"></div>'+
-'<button class="btn" data-act="save">✔ Save</button>'},
-detail:function(){var p=P.find(function(q){return q.id==sel})||P[0],x=nb(p.dob);
-return hdr("","",'<button class="ib" aria-label="Delete" data-act="del" data-id="'+p.id+'">🗑️</button>')+'<div class="det">'+av(p,140)+'<span class="edit">✏️</span><h2 style="font-size:26px">'+p.name+' 💗</h2><p style="color:var(--mut);margin-top:6px;font-size:14px">📅 '+full(pd(p.dob))+' &nbsp;|&nbsp; 🎂 Age: '+age(p.dob)+'</p></div>'+
-'<div class="cd"><div><div style="font-weight:600">🎁 Next Birthday In</div><div class="n" style="margin-top:8px">'+x.days+'</div><div>Days</div></div><div style="font-size:14px;font-weight:500;text-align:center">'+full(x.d)+'<br>'+["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][x.d.getDay()]+'<div style="margin-top:4px">'+gift(46)+'</div></div></div>'+
-'<div style="display:flex;justify-content:space-between;margin:6px 2px 10px"><b>🎁 Memories</b><a href="#gallery" style="color:#8ec0ff;font-size:14px;text-decoration:none">View All →</a></div>'+
-'<div class="gal" style="grid-template-columns:repeat(3,1fr);gap:8px">'+[0,1,2].map(function(i){return '<div style="'+gcol(i+1)+';border-radius:14px">'+scene(i).replace(/width="\d+"/,'width="52"')+'</div>'}).join("")+'</div>'+
-'<div class="glass row" style="margin-top:14px;cursor:default"><span class="fi" style="width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:#f59e0b55;font-size:20px">📒</span><div class="m"><b style="font-size:14px">My Notes</b><span>'+(p.note||"No note yet")+'</span></div></div>'},
-gallery:function(){var t="";for(var i=0;i<GN;i++)t+='<div style="'+gcol(i)+'">'+scene(i)+'</div>';return hdr("Memories Gallery","")+'<div class="tabs"><button class="on">All</button><button data-t="Photos only">Photos</button><button data-t="Videos only">Videos</button></div><div class="gal">'+t+'</div><button class="btn" style="margin-top:16px" data-act="mem">🖼️ Add Memory</button>'},
-reminders:function(){return '<span class="deco" style="right:0;top:6px">'+balloons(58)+'</span>'+hdr("Birthday Reminders","")+'<div class="tabs"><button class="on">Upcoming</button><button data-t="No past reminders">Past</button></div>'+
-sorted().filter(function(p){return p.rem}).map(function(p){var x=nb(p.dob);return '<div class="glass row" style="cursor:default">'+av(p,52)+'<div class="m"><b style="font-size:15px">'+p.name+'</b><span>'+full(x.d)+'</span><br><span style="color:#fbbf24">( in '+x.days+' Days )</span></div><button class="notify" data-t="Reminder set for '+p.name+'">🔔 Notify</button></div>'}).join("")+
-'<div class="glass row" style="cursor:default;background:linear-gradient(135deg,#5b34d655,#a02d8a44)"><span class="mini">'+cake(44)+'</span><div class="m"><b style="font-size:14px">Never miss any special day!</b></div>'+gift(46)+'</div>'},
-today:function(){var d=P.find(function(q){return q.rel=="Daughter"})||P[0];return '<div class="hero" style="margin-top:6px"><h1 style="font-size:38px">On This Day</h1><p style="font-family:Poppins;font-size:13px">A beautiful memory from your life</p></div>'+
-'<div class="polaroid"><div class="pic">'+face(d)+'<span class="ck">'+cake(90)+'</span></div><div style="text-align:center"><span class="dt">'+full(new Date(2026,0,25))+'</span><p>Happy Birthday to my little princess! ❤️</p></div><span class="heart" style="right:-12px;top:24px">💖</span><span class="heart" style="left:-12px;bottom:60px">🧡</span></div>'+
-'<div style="display:flex;justify-content:center;gap:12px;align-items:center;margin-bottom:14px"><button class="ib glass" data-t="First memory">←</button><span class="glass" style="padding:9px 28px;border-radius:16px">1 / 5</span><button class="ib glass" data-t="Next memory">→</button></div>'+
-'<button class="btn" data-go="gallery">🖼️ View All Memories</button>'},
-settings:function(){return hdr("Settings","")+'<p style="color:var(--mut);font-size:14px;margin:0 4px 8px">General Settings</p>'+
-'<div class="glass set" data-t="Dark Glass is active"><div class="ic">⚙️</div><div class="m">App Theme<span>Dark Glass</span></div>›</div>'+
-'<div class="glass set" data-t="Notifications are on"><div class="ic">🔔</div><div class="m">Notifications<span>On</span></div>›</div>'+
-'<div class="glass set" data-t="Backup saved on this device"><div class="ic">☁️</div><div class="m">Backup &amp; Restore<span>Save your memories</span></div>›</div>'+
-'<p style="color:var(--mut);font-size:14px;margin:14px 4px 8px">About App</p>'+
-'<div class="glass set"><div class="ic" style="border-radius:14px;background:linear-gradient(135deg,#7c4dff,#c04dff)">💜</div><div class="m">Family Birthday Memories<span>Version 1.0.0</span></div></div>'+
-'<button class="btn" style="background:linear-gradient(90deg,#2f7bff,#22b8ff)" data-act="share">Share App</button><p class="quote" style="font-size:18px">Keep the memories forever… ❤️</p>'}
-};
-document.addEventListener("click",function(e){var x=e.target.closest("[data-go],[data-act],[data-t]");if(!x)return;var D=x.dataset;
-if(D.t){toast(D.t);return}
-if(D.go){if(D.sel)sel=D.sel;location.hash=D.go;return}
-if(D.act=="back")history.back();
-else if(D.act=="mem"){GN++;save();render()}
-else if(D.act=="share"){try{if(navigator.share){navigator.share({title:"Family Birthday Memories",url:location.href});return}}catch(_){}toast("Sharing isn’t available here")}
-else if(D.act=="del"){P=P.filter(function(p){return p.id!=D.id});save();toast("Birthday removed");location.hash="family"}
-else if(D.act=="save"){var n=document.getElementById("fn").value.trim(),d=document.getElementById("fd").value;
-if(!n||!d){toast("Enter a name and date of birth");return}
-P.push({id:Date.now()%100000,name:n,rel:document.getElementById("fr").value,dob:d,note:document.getElementById("fo").value,rem:document.getElementById("fm").checked?1:0});
-save();confetti();toast("Birthday saved");location.hash="family"}});
-function render(){var v=location.hash.slice(1);if(!V[v])v="home";var a=document.getElementById("app");a.innerHTML=V[v]();a.scrollTop=0;
-var t=[["home","🏠","Home"],["gallery","🖼️","Gallery"],["reminders","📅","Calendar"],["settings","⚙️","Settings"]];
-document.getElementById("nav").innerHTML=t.map(function(x){return '<a href="#'+x[0]+'" class="'+(v==x[0]?"on":"")+'"><i>'+x[1]+'</i>'+x[2]+'</a>'}).join("");if(v=="today")confetti()}
-window.addEventListener("hashchange",render);render();
-<\/script>
-</body>
-</html>
-</script>
-<script>
-(function(){var ov=document.getElementById("bdOv"),fr=document.getElementById("bdFr"),x=document.getElementById("bdX");
-function show(v){if(v&&!fr.getAttribute("srcdoc"))fr.setAttribute("srcdoc",document.getElementById("bdSrc").textContent.replace(/<\\\/script/g,"</script"));
-x.textContent=document.documentElement.lang==="bn"?"\u2190 \u09ab\u09bf\u09b0\u09c7 \u09af\u09be\u09a8":"\u2190 Back";ov.hidden=!v;document.body.style.overflow=v?"hidden":""}
-document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest('[data-a="x_t_bd"]');if(t){e.stopPropagation();show(true)}},true);
-x.addEventListener("click",function(){show(false)});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!ov.hidden)show(false)});
-})();
 </script>
 </body></html>
