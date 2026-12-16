@@ -1,4 +1,4 @@
-const C="antor-v24";
+const C="antor-v26";
 self.addEventListener("install",e=>e.waitUntil(
  caches.open(C).then(c=>Promise.all(["./","index.html",...["pdf.min.js","pdf.worker.min.js"].map(f=>"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/"+f)].map(u=>fetch(u,{cache:"reload"}).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting())
 ));
