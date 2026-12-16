@@ -179,10 +179,10 @@ const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="a
 /* views */
 const row=(a,b)=>`<div class="row"><b>${a}</b><span>${b}</span></div>`;
 const S=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;const SV={home:S('<path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6H9v6H5a1 1 0 01-1-1z"/>'),profile:S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),docs:S('<rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 018 0v3"/>'),contact:S('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'),set:S('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>')};
-const tile=(k,ic,bg)=>(k==="docs"&&!ownOn())?"":`<button class="app" data-tab="${k}"><div class="ic" style="background:${bg}">${SV[k]}</div>${t(k==="contact"?"contact":k)}</button>`;
+const tile=(k,ic,bg)=>((k==="docs"||k==="med")&&!ownOn())?"":`<button class="app" data-tab="${k}"><div class="ic" style="background:${bg}">${SV[k]}</div>${k==="med"?B("স্বাস্থ্য","Health"):t(k==="contact"?"contact":k)}</button>`;
 const V={
 home:()=>`<div class="glass hero big"><div class="ring"><div class="av">AN</div></div><div><p class="hi">${L==="bn"?"স্বাগতম":"Welcome"}</p><h1 class="grad">${t("name")}</h1><p>${t("role")}</p><span class="pill">🔒 ${t("enc")}</span></div></div><div class="two"><div class="glass wid"><div id="clk">--:--</div><div id="dt"></div></div><div class="glass wid"><div class="st">${key?"🔓":"🔒"}</div><div id="vs">${vault?(key?t("secure")+" · "+files.length:t("secure")):t("setup")}</div></div></div>
-<div class="glass"><h2>${t("quick")}</h2><div class="grid">${tile("profile","👤","linear-gradient(135deg,#5b5bff,#8d6bff)")}${tile("docs","🔐","linear-gradient(135deg,#00c2a8,#00b8ff)")}${tile("contact","📞","linear-gradient(135deg,#ff7a45,#ff3d71)")}${tile("social","🔗","linear-gradient(135deg,#8b5cf6,#ec4899)")}${tile("set","⚙️","linear-gradient(135deg,#6b7280,#374151)")}</div></div>
+<div class="glass"><h2>${t("quick")}</h2><div class="grid">${tile("profile","👤","linear-gradient(135deg,#5b5bff,#8d6bff)")}${tile("docs","🔐","linear-gradient(135deg,#00c2a8,#00b8ff)")}${tile("contact","📞","linear-gradient(135deg,#ff7a45,#ff3d71)")}${tile("social","🔗","linear-gradient(135deg,#8b5cf6,#ec4899)")}${tile("med","","linear-gradient(135deg,#22c55e,#0ea5a4)")}${tile("set","⚙️","linear-gradient(135deg,#6b7280,#374151)")}</div></div>
 ${t("aboutv")?`<div class="glass"><h2>${t("about")}</h2><p>${t("aboutv")}</p></div>`:""}`,
 profile:()=>`<div class="glass hero"><div class="av">AN</div><div><h1>${t("name")}</h1><p>${t("role")}</p></div></div>
 <div class="glass"><h2>${t("about")}</h2><p>${t("aboutv")}</p></div>
@@ -312,7 +312,7 @@ const EI={"🔒":lk,"🔐":lk,"🔓":'<rect x="5" y="11" width="14" height="10" 
 const ico=h=>h.replace(/(<textarea[\s\S]*?<\/textarea>|<option[\s\S]*?<\/option>|<[^>]*>)|([\u2300-\u27BF\u2B00-\u2BFF]|[\u{1F300}-\u{1FAFF}])\uFE0F?/gu,(m,tg,c)=>tg?tg:(EI[c]?`<i class="ei">${S(EI[c])}</i>`:m));
 function render(){const keep=document.activeElement&&document.activeElement.id;{const A=$("#app"),h=ico(V[tab]()),nt=window.__lt!==tab;if(nt||window.__lh!==h){A.classList.toggle("anim",nt);A.innerHTML=h;window.__lh=h;window.__lt=tab}}setTimeout(()=>tick(),0);
 const tb=[["home","🏠"],["profile","👤"],["docs","🔐"],["find","🔎"],["cal","📅"],["med","💊"],["set","⚙️"]].filter(([k])=>!["docs","find","cal","med"].includes(k)||ownOn());
-$("#tabs").innerHTML=tb.map(([k,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><i>${SV[k]}</i>${k==="med"?B("ওষুধ","Meds"):t(k)}</button>`).join("");
+$("#tabs").innerHTML=tb.map(([k,i])=>`<button data-tab="${k}" class="${tab===k?"on":""}"><i>${SV[k]}</i>${k==="med"?B("স্বাস্থ্য","Health"):t(k)}</button>`).join("");
 document.documentElement.lang=L;{const ph=editing&&key&&dr?dr.photo:pr().photo;document.querySelectorAll(".av").forEach(a=>{a.innerHTML=ph?`<img src="${ph}" alt="" style="width:100%;height:100%;object-fit:cover">`:esc(ini(rv("name","name")))})}const u=$("#up");if(u)u.onchange=e=>addFiles([...e.target.files]);}
 document.addEventListener("click",async e=>{const x=e.target.closest("[data-tab],[data-a],[data-l],[data-th],[data-v],[data-d],[data-x],[data-c],[data-xe],[data-ac],[data-cat],[data-h]");if(!x)return;touch();const D=x.dataset;
 if(D.c){const f=files.find(q=>q.d.e===D.c);if(key){if(f)preview(f)}else{pend=D.c;tab="docs";render()}}
@@ -1264,20 +1264,36 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .mc>.btn{margin-top:10px}
 </style>`);
 const mTime=t=>{const [h,m]=t.split(":").map(Number);return H12?`${h%12||12}:${String(m).padStart(2,"0")} ${h<12?"AM":"PM"}`:t};
-V.med=()=>{if(!key)return V.docs();const d=ymd(td0()),all=[...MED].sort((a,b)=>a.time.localeCompare(b.time)),n=all.filter(m=>m.done===d).length;
-return `<div class="glass wid mc mhead"><div class="mring" style="--p:${all.length?n/all.length*100:0}"><b>${n}/${all.length}</b></div><div><h2 class="grad">${B("আজকের ডোজ","Today's doses")}</h2><p id="mnext"></p></div></div>`+
-all.map(m=>`<div class="glass wid mc ${m.done===d?"mdone":""}"><div class="mtime">${mTime(m.time)}</div><h3>${mh(m.name)}</h3><p>${mh(m.note||MI[m.name]||B("তথ্য নেই। ফার্মাসিস্টকে জিজ্ঞেস করুন।","No info. Ask a pharmacist."))}</p><div class="mrow"><button class="btn ${m.done===d?"g":""}" data-med="take" data-id="${m.id}">${m.done===d?"✓ "+B("খাওয়া হয়েছে","Taken"):B("খেয়েছি","Mark taken")}</button><button class="btn g s" data-med="del" data-id="${m.id}" aria-label="${B("মুছুন","Delete")}">🗑️</button></div></div>`).join("")+
-`<div class="glass wid mc"><h3>${B("নতুন ওষুধ","New medicine")}</h3><div class="mchips">${Object.keys(MI).map(k=>`<button class="pill" data-med="pick" data-n="${k}">${k.split(" (")[0]}</button>`).join("")}</div><input class="min" id="mn" placeholder="${B("ওষুধের নাম","Medicine name")}"><input class="min" id="mt" type="time"><input class="min" id="mnote" placeholder="${B("গুণাগুণ / ডাক্তারের নির্দেশ (ঐচ্ছিক)","Notes (optional)")}"><button class="btn" data-med="add">＋ ${B("যোগ করুন","Add")}</button></div>`+
-`<p>${B("তথ্য সাধারণ ধারণার জন্য; ডাক্তারের পরামর্শ মানুন। অ্যাপ বন্ধ থাকলে রিমাইন্ডার বাজে না।","General information only; follow your doctor. No reminder when the app is closed.")}</p>`};
+var SUB="med",ED=null;
+const active=m=>(!m.type||m.type==="med")&&m.time&&(!m.until||m.until>=ymd(td0()));
+const HT={med:["ওষুধ","Medicines"],cond:["রোগ/সমস্যা","Conditions"],test:["টেস্ট","Tests"],rep:["রিপোর্ট","Reports"]};
+const btn=(a,id,l,c="g s")=>`<button class="btn ${c}" data-med="${a}" data-id="${id}">${l}</button>`;
+const card=h=>`<div class="glass wid mc">${h}</div>`;
+V.med=()=>{if(!key)return V.docs();const d=ymd(td0()),items=MED.filter(m=>(m.type||"med")===SUB).sort((a,b)=>(a.time||a.name).localeCompare(b.time||b.name)),today=MED.filter(active),n=today.filter(m=>m.done===d).length,e=MED.find(m=>m.id===ED)||{};
+let h=card(`<div class="mchips">${Object.keys(HT).map(k=>`<button class="btn s ${k===SUB?"":"g"}" data-med="sub" data-id="${k}">${B(...HT[k])}</button>`).join("")}</div>`);
+if(SUB==="rep")return h+card(`<h3>${B("রিপোর্ট আপলোড (PDF / ছবি)","Upload reports (PDF / image)")}</h3><input class="min" id="mf" type="file" accept="application/pdf,image/*" multiple>`)+files.filter(f=>f.d.k==="med").map(f=>card(`<h3>📄 ${mh(f.d.n)}</h3><div class="mrow">${btn("open",f.d.id,B("খুলুন","Open"),"")}${btn("ren",f.d.id,"✏️")}${btn("fdel",f.d.id,"🗑️")}</div>`)).join("");
+if(SUB==="med")h+=`<div class="glass wid mc mhead"><div class="mring" style="--p:${today.length?n/today.length*100:0}"><b>${n}/${today.length}</b></div><div><h2 class="grad">${B("আজকের ডোজ","Today's doses")}</h2><p id="mnext"></p></div></div>`;
+h+=items.map(m=>card(`${m.time?`<div class="mtime">${mTime(m.time)}</div>`:""}<h3>${mh(m.name)}</h3><p>${mh(m.note||MI[m.name]||"")}</p>${m.until?`<p>${B("চলবে","Until")}: ${mh(m.until)}</p>`:""}<div class="mrow">${SUB==="cond"?"":btn("take",m.id,SUB==="test"?(m.done?"✓ "+B("করা হয়েছে","Done"):B("করা বাকি","Pending")):(m.done===d?"✓ "+B("খাওয়া হয়েছে","Taken"):B("খেয়েছি","Mark taken")),m.done&&(SUB==="test"||m.done===d)?"g":"")}${btn("edit",m.id,"✏️")}${btn("del",m.id,"🗑️")}</div>`)).join("");
+h+=card(`<h3>${ED?B("এডিট করুন","Edit"):B("নতুন যোগ করুন","Add new")}: ${B(...HT[SUB])}</h3><input class="min" id="mn" placeholder="${B("নাম","Name")}" value="${mh(e.name)}">${SUB==="med"?`<label>${B("খাওয়ার সময়","Time")}<input class="min" id="mt" type="time" value="${e.time||""}"></label><label>${B("কত তারিখ পর্যন্ত (ফাঁকা = চলবে)","Until (empty = ongoing)")}<input class="min" id="mu" type="date" value="${e.until||""}"></label>`:""}<input class="min" id="mnote" placeholder="${B("বিবরণ / নির্দেশ","Details")}" value="${mh(e.note)}">${btn("add","",B("সেভ করুন","Save"),"")}${ED?btn("cancel","",B("বাতিল","Cancel")):""}`);
+return h+card(`<label>${B("ফাইল থেকে তথ্য ইমপোর্ট (.json)","Import from file (.json)")}<input class="min" id="mi" type="file" accept=".json"></label>`)+`<p>${B("তথ্য সাধারণ ধারণার জন্য; ডাক্তারের পরামর্শ মানুন।","General information only; follow your doctor.")}</p>`};
 setInterval(()=>{const el=document.getElementById("mnext");if(!el||!key)return;const t=new Date(),now=t.getHours()*60+t.getMinutes(),d=ymd(td0());
-const w=MED.filter(m=>m.done!==d).map(m=>{const [h,i]=m.time.split(":");return{m,x:h*60+ +i-now}}).sort((a,b)=>a.x-b.x)[0];
-el.textContent=!MED.length?B("নিচে প্রথম ওষুধ যোগ করুন","Add your first medicine below"):!w?B("আজকের সব ডোজ শেষ ✓","All done today ✓"):w.x<=0?"⏰ "+B("এখন বাকি: ","Due now: ")+w.m.name:"⏳ "+Math.floor(w.x/60)+B(" ঘণ্টা ","h ")+(w.x%60)+B(" মিনিট পর: "," min: ")+w.m.name},1000);
-document.addEventListener("click",async e=>{const x=e.target.closest("[data-med]");if(!x||!key)return;const a=x.dataset.med,m=MED.find(q=>q.id===x.dataset.id);
-if(a==="pick"){document.getElementById("mn").value=x.dataset.n;return}
-if(a==="add"){const g=i=>document.getElementById(i).value.trim(),name=g("mn"),time=g("mt");if(!name||!time){alert(B("নাম ও সময় দিন","Enter name and time"));return}MED.push({id:rnd(10),name,time,note:g("mnote")})}
-else if(a==="take"&&m)m.done=m.done===ymd(td0())?"":ymd(td0());
-else if(a==="del"&&m){if(!confirm(B("মুছে ফেলবেন?","Delete?")))return;await markDeleted("med",m.id);MED=MED.filter(q=>q!==m)}
-vault.med=await seal(key,MED);await persist();window.__lh=null;render()});
+const w=MED.filter(m=>active(m)&&m.done!==d).map(m=>{const [h,i]=m.time.split(":");return{m,x:h*60+ +i-now}}).sort((a,b)=>a.x-b.x)[0];
+el.textContent=!MED.some(active)?B("প্রথম ওষুধ যোগ করুন","Add your first medicine"):!w?B("আজকের সব ডোজ শেষ ✓","All done today ✓"):w.x<=0?"⏰ "+B("এখন বাকি: ","Due now: ")+w.m.name:"⏳ "+Math.floor(w.x/60)+B(" ঘণ্টা ","h ")+(w.x%60)+B(" মিনিট পর: "," min: ")+w.m.name},1000);
+const saveMED=async()=>{vault.med=await seal(key,MED);await persist();window.__lh=null;render()};
+document.addEventListener("change",async e=>{const x=e.target;if(!key||!x.files||!x.files.length)return;
+if(x.id==="mf"){const old=cat;cat="med";await addFiles([...x.files]);cat=old;window.__lh=null;render()}
+if(x.id==="mi"){try{for(const r of JSON.parse(await x.files[0].text()))if(r.id&&r.name&&!MED.some(m=>m.id===r.id))MED.push({...r,id:String(r.id).replace(/[^\w-]/g,""),time:/^\d\d:\d\d$/.test(r.time)?r.time:"",until:/^\d{4}-\d\d-\d\d$/.test(r.until)?r.until:""});await saveMED()}catch(_){alert(B("ফাইলটি পড়া যায়নি","Could not read the file"))}}});
+document.addEventListener("click",async e=>{const x=e.target.closest("[data-med]");if(!x||!key)return;touch();const a=x.dataset.med,id=x.dataset.id,m=MED.find(q=>q.id===id),f=files.find(q=>q.d.id===id),d=ymd(td0());
+if(a==="sub"){SUB=id;ED=null;render()}
+else if(a==="edit"){ED=id;render();document.getElementById("mn").scrollIntoView({block:"center"})}
+else if(a==="cancel"){ED=null;render()}
+else if(a==="open"&&f)preview(f);
+else if(a==="ren"&&f){const n=prompt(B("নতুন নাম","New name"),f.d.n);if(n){f.d.n=n;f.s=await seal(key,f.d);await persist();window.__lh=null;render()}}
+else if(a==="fdel"&&f){if(confirm(B("মুছে ফেলবেন?","Delete?"))){await markDeleted("files",id);files.splice(files.indexOf(f),1);await persist();window.__lh=null;render()}}
+else if(a==="add"){const g=i=>(document.getElementById(i)?.value||"").trim(),name=g("mn");if(!name||(SUB==="med"&&!g("mt"))){alert(B("নাম (ওষুধ হলে সময়ও) দিন","Enter a name (and time for medicines)"));return}
+const v={type:SUB,name,time:g("mt"),until:g("mu"),note:g("mnote")},old=MED.find(q=>q.id===ED);if(old)Object.assign(old,v);else MED.push({id:rnd(10),...v});ED=null;await saveMED()}
+else if(a==="take"&&m){m.done=m.type==="test"?(m.done?"":d):(m.done===d?"":d);await saveMED()}
+else if(a==="del"&&m){if(!confirm(B("মুছে ফেলবেন?","Delete?")))return;await markDeleted("med",id);MED=MED.filter(q=>q!==m);await saveMED()}});
 </script>
 <script>
 (()=>{const ok=()=>"Notification" in window&&Notification.permission==="granted";
@@ -1288,7 +1304,7 @@ document.addEventListener("click",async e=>{if(!e.target.closest("[data-nt]"))re
 if(!("Notification" in window)){alert(B("এই ব্রাউজারে নোটিফিকেশন নেই। iPhone হলে অ্যাপটি Home Screen-এ যোগ করে খুলুন।","Notifications unavailable. On iPhone, add the app to the Home Screen first."));return}
 const p=await Notification.requestPermission();if(p==="granted")send(B("নোটিফিকেশন চালু হয়েছে ✓","Notifications are on ✓"),"test");else alert(B("ব্রাউজারের সাইট সেটিংস থেকে Notification Allow করুন।","Allow notifications in the browser's site settings."));window.__lh=null;render()});
 /* only times are kept outside the vault, never medicine names */
-setInterval(()=>{try{const d=ymd(td0());if(key)localStorage.setItem("mrt",JSON.stringify(MED.map(m=>({t:m.time,d:m.done||""}))));
+setInterval(()=>{try{const d=ymd(td0());if(key)localStorage.setItem("mrt",JSON.stringify(MED.filter(active).map(m=>({t:m.time,d:m.done||""}))));
 if(!ok())return;const n=new Date(),now=n.getHours()*60+n.getMinutes();
 for(const x of JSON.parse(localStorage.getItem("mrt")||"[]")){const [h,i]=x.t.split(":"),late=now-(h*60+ +i),k="mn_"+d;
 const sent=(localStorage.getItem(k)||"").split(",");if(late>=0&&late<30&&x.d!==d&&!sent.includes(x.t)){localStorage.setItem(k,[...sent,x.t].join(","));send(B("ওষুধ খাওয়ার সময় হয়েছে 💊","Time for your medicine 💊"),"med"+x.t)}}}catch(_){}},15000)})();
